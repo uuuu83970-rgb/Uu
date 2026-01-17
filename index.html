@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYBER-FF | EXPLOIT PANEL</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --neon-red: #ff003c;
+            --neon-green: #00ff41;
+            --bg-black: #050505;
+            --glass: rgba(255, 255, 255, 0.05);
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            background: var(--bg-black);
+            color: white;
+            font-family: 'Courier New', Courier, monospace;
+            overflow-x: hidden;
+        }
+
+        /* Matrix Background Animation */
+        #bg-canvas { position: fixed; top: 0; left: 0; z-index: -1; opacity: 0.15; }
+
+        /* Login Screen */
+        #login-screen {
+            height: 100vh; display: flex; justify-content: center; align-items: center;
+            flex-direction: column; text-align: center;
+        }
+
+        .hacker-box {
+            background: var(--glass);
+            padding: 40px; border-radius: 20px;
+            border: 1px solid var(--neon-red);
+            box-shadow: 0 0 20px var(--neon-red);
+            backdrop-filter: blur(10px);
+        }
+
+        input[type="text"] {
+            background: #000; border: 1px solid var(--neon-red);
+            padding: 12px; color: var(--neon-green);
+            border-radius: 5px; width: 250px; text-align: center;
+            outline: none; margin-top: 20px;
+        }
+
+        .btn-login {
+            background: var(--neon-red); color: white;
+            border: none; padding: 10px 30px; margin-top: 15px;
+            cursor: pointer; font-weight: bold; text-transform: uppercase;
+        }
+
+        /* Main Panel */
+        #main-panel { display: none; padding: 20px; }
+
+        header {
+            text-align: center; border-bottom: 2px solid var(--neon-green);
+            padding-bottom: 10px; margin-bottom: 20px;
+        }
+
+        .heading { font-size: 24px; color: var(--neon-green); text-shadow: 0 0 10px var(--neon-green); }
+
+        .control-group {
+            background: var(--glass); padding: 20px;
+            border-radius: 15px; margin-bottom: 15px;
+            border-left: 5px solid var(--neon-red);
+        }
+
+        label { display: block; margin-bottom: 10px; font-size: 14px; }
+
+        input[type="range"] {
+            width: 100%; accent-color: var(--neon-red);
+        }
+
+        .val-disp { color: var(--neon-green); float: right; }
+
+        /* Weapons Grid */
+        .weapon-list {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+        }
+
+        .weapon-item {
+            background: rgba(0,0,0,0.5); padding: 10px;
+            border-radius: 8px; display: flex; justify-content: space-between;
+            align-items: center; border: 1px solid #333;
+        }
+
+        /* Toggle Switch */
+        .switch { position: relative; display: inline-block; width: 45px; height: 22px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #444; transition: .4s; border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute; content: ""; height: 16px; width: 16px;
+            left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--neon-green); }
+        input:checked + .slider:before { transform: translateX(23px); }
+
+        /* Connect Button */
+        .btn-connect {
+            width: 100%; background: linear-gradient(45deg, #6200ea, #ff003c);
+            color: white; padding: 18px; border: none; border-radius: 50px;
+            font-size: 18px; font-weight: 800; margin-top: 30px;
+            cursor: pointer; box-shadow: 0 5px 15px rgba(255,0,60,0.4);
+        }
+
+        #loading-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95); z-index: 9999;
+            justify-content: center; align-items: center; flex-direction: column;
+        }
+
+        .spinner {
+            width: 50px; height: 50px; border: 5px solid #222;
+            border-top: 5px solid var(--neon-green); border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- LOGIN SECTION -->
+    <div id="login-screen">
+        <div class="hacker-box">
+            <i class="fas fa-user-secret fa-3x" style="color: var(--neon-red);"></i>
+            <h2 style="margin-top: 10px;">SECURE ACCESS</h2>
+            <p style="font-size: 12px; color: #888;">ENTER PANEL ACCESS KEY</p>
+            <input type="text" id="access-key" placeholder="XXXXXX">
+            <br>
+            <button class="btn-login" onclick="verifyKey()">Bypass Firewall</button>
+        </div>
+    </div>
+
+    <!-- MAIN PANEL SECTION -->
+    <div id="main-panel">
+        <header>
+            <div class="heading">[ DARK-EXPLOIT PREMIUM V9 ]</div>
+            <small style="color: #666;">Status: <span style="color: var(--neon-green);">Undetected</span></small>
+        </header>
+
+        <div class="control-group">
+            <label>SENSITIVITY (DPI) <span class="val-disp" id="sens-val">500</span></label>
+            <input type="range" min="0" max="1000" value="500" oninput="updateVal('sens-val', this.value)">
+        </div>
+
+        <div class="control-group">
+            <label>HEADLOCK LOCKER <span class="val-disp" id="lock-val">500</span></label>
+            <input type="range" min="0" max="1000" value="500" oninput="updateVal('lock-val', this.value)">
+        </div>
+
+        <h3 style="color: var(--neon-green); font-size: 14px;">WEAPON CONFIGURATION</h3>
+        <div class="weapon-list">
+            <div class="weapon-item"><span>Desert Eagle</span> <label class="switch"><input type="checkbox"><span class="slider"></span></label></div>
+            <div class="weapon-item"><span>M1887 Shotgun</span> <label class="switch"><input type="checkbox"><span class="slider"></span></label></div>
+            <div class="weapon-item"><span>MP40 (Cobra)</span> <label class="switch"><input type="checkbox"><span class="slider"></span></label></div>
+            <div class="weapon-item"><span>Woodpecker</span> <label class="switch"><input type="checkbox"><span class="slider"></span></label></div>
+            <div class="weapon-item"><span>AWM Snipe</span> <label class="switch"><input type="checkbox"><span class="slider"></span></label></div>
+            <div class="weapon-item"><span>Groza</span> <label class="switch"><input type="checkbox"><span class="slider"></span></label></div>
+        </div>
+
+        <button class="btn-connect" onclick="connectServer()">CONNECT TO SERVER</button>
+    </div>
+
+    <!-- LOADING OVERLAY -->
+    <div id="loading-overlay">
+        <div class="spinner"></div>
+        <h3 id="loader-msg" style="margin-top: 20px; color: var(--neon-green);">INJECTING DATA...</h3>
+        <p id="timer-txt" style="color: #666;">Time remaining: 15s</p>
+    </div>
+
+    <script>
+        // Matrix Background Effect
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$#@&";
+        const fontSize = 16;
+        const columns = canvas.width / fontSize;
+        const drops = Array(Math.floor(columns)).fill(1);
+
+        function drawMatrix() {
+            ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#0f0";
+            ctx.font = fontSize + "px arial";
+            drops.forEach((y, i) => {
+                const text = letters[Math.floor(Math.random() * letters.length)];
+                ctx.fillText(text, i * fontSize, y * fontSize);
+                if (y * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            });
+        }
+        setInterval(drawMatrix, 50);
+
+        // UI Logic
+        function verifyKey() {
+            const key = document.getElementById('access-key').value;
+            if(key === "7765ff") {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('main-panel').style.display = 'block';
+            } else {
+                alert("ACCESS DENIED: INVALID KEY");
+            }
+        }
+
+        function updateVal(id, val) {
+            document.getElementById(id).innerText = val;
+        }
+
+        function connectServer() {
+            // 1. Open Direct Link
+            const directLink = "https://www.effectivegatecpm.com/g4d5kg4qaf?key=406777624267375092c77834ed0b8246";
+            window.open(directLink, '_blank');
+
+            // 2. Show Simulated Connection
+            const overlay = document.getElementById('loading-overlay');
+            const timerTxt = document.getElementById('timer-txt');
+            const msg = document.getElementById('loader-msg');
+            overlay.style.display = 'flex';
+
+            let timeLeft = 15;
+            const timer = setInterval(() => {
+                timeLeft--;
+                timerTxt.innerText = `Time remaining: ${timeLeft}s`;
+                
+                if(timeLeft <= 10) msg.innerText = "BYPASSING ANTICHEAT...";
+                if(timeLeft <= 5) msg.innerText = "OPTIMIZING PACKETS...";
+
+                if(timeLeft <= 0) {
+                    clearInterval(timer);
+                    msg.innerText = "CONNECTED SUCCESSFULLY!";
+                    msg.style.color = "#00ff41";
+                    setTimeout(() => {
+                        overlay.style.display = 'none';
+                        alert("Injection Complete! Panel is now live in game.");
+                    }, 2000);
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
